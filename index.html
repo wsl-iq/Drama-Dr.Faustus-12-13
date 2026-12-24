@@ -1,0 +1,2547 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="broadsheet">
+  <title>منصة تعليمية تفاعلية: جرائم نظام البعث في العراق</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Broadsheet color & surface system */
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+
+      /* Ink */
+      --on-surface: #1a1817;
+      --on-surface-variant: #4d4845;
+
+      /* Rules */
+      --outline: #33302e;
+      --outline-variant: #cdc3b2;
+
+      /* Accents */
+      --primary: #990f3d;
+      --on-primary: #ffffff;
+      --primary-container: #f4dce2;
+      --on-primary-container: #6b0a2a;
+      --secondary: #0d7680;
+      --tertiary: #0f5499;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #990f3d;
+      --data-2: #0d7680;
+      --data-3: #0f5499;
+      --data-4: #9a6312;
+      --data-context: #bfb5a4;
+
+      /* 2. Arabic Typography Hierarchy (User-requested Google Fonts) */
+      --font-headline: 'Cairo', 'Tajawal', sans-serif;
+      --font-body: 'Tajawal', 'Cairo', sans-serif;
+      --font-quote: 'Amiri', serif;
+      --font-label: 'Cairo', sans-serif;
+
+      /* Shape (Broadsheet square geometry) */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+
+      /* 3. Shared semantic, focus, type scale, spacing & motion tokens */
+      --positive: #166534;
+      --positive-container: #e2f2e7;
+      --warning: #9a6312;
+      --error-container: #fbe9e7;
+      --focus: #990f3d;
+      --river-stroke: #467887;
+      --marsh-fill: #c6d7ce;
+      --marsh-stroke: #4d7a6e;
+      --map-backdrop: #eae3d4;
+
+      --display-size: clamp(2rem, 1.35rem + 2.6vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.2rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1.025rem, 0.98rem + 0.2vw, 1.125rem);
+      --label-size: 0.8125rem;
+
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.65;
+      text-rendering: optimizeLegibility;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Typography rules for RTL Arabic */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.22;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.28;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 68ch;
+      letter-spacing: 0;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    .quote-voice {
+      font-family: var(--font-quote);
+      font-size: clamp(1.15rem, 1.05rem + 0.35vw, 1.35rem);
+      line-height: 1.85;
+      color: var(--on-surface);
+      letter-spacing: 0;
+    }
+
+    .label-voice {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .num-tabular {
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Broadsheet Masthead */
+    .masthead-wrap {
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .masthead-top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .masthead-desk {
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+    }
+    .masthead-meta {
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+    }
+
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-md);
+      border-top: var(--rule-column);
+      border-bottom: var(--rule-column);
+      padding: var(--space-sm) 0;
+      margin-bottom: var(--space-lg);
+    }
+    .nav-jump {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-jump:hover {
+      color: var(--primary);
+      background-color: var(--surface-container-low);
+    }
+    .nav-jump.is-active {
+      color: var(--primary);
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .masthead-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .standfirst {
+      font-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      line-height: 1.7;
+      margin-top: var(--space-md);
+      max-width: 62ch;
+    }
+    .study-progress-box {
+      background-color: var(--surface-container-low);
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 10px;
+      background-color: var(--surface-container-high);
+      margin: var(--space-sm) 0;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--primary);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Broadsheet Hairline Columns (Key Figures Strip) */
+    .columns-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md) 0 var(--space-lg);
+    }
+    .col-metric {
+      border-inline-start: var(--rule-column);
+      padding: var(--space-xs) var(--space-lg);
+      background: transparent;
+    }
+    .col-metric:first-child {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+    .col-metric-label {
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      margin-bottom: var(--space-xs);
+    }
+    .col-metric-val {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(1.7rem, 1.3rem + 1.2vw, 2.3rem);
+      line-height: 1.15;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+    }
+    .col-metric-note {
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+    }
+
+    /* Section Architecture */
+    .section-block {
+      border-top: var(--rule-section);
+      padding-top: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-header {
+      margin-bottom: var(--space-lg);
+    }
+    .section-kicker {
+      display: inline-block;
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      margin-bottom: var(--space-xs);
+    }
+    .section-standfirst {
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+      max-width: 68ch;
+    }
+
+    /* Bare Teal Tag */
+    .tag {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--secondary);
+      background: transparent;
+      padding: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background-color: var(--on-primary-container); border-color: var(--on-primary-container); }
+    .btn-secondary {
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-secondary:hover { background-color: var(--surface-container-high); }
+    .btn-tab {
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+    .btn-tab:hover { background-color: var(--surface-container-low); border-color: var(--outline); }
+    .btn-tab.is-selected {
+      background-color: var(--on-surface);
+      color: var(--background);
+      border-color: var(--on-surface);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Section 1: Legal Framework */
+    .legal-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .article-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .legal-detail-panel {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg) 0;
+    }
+    .legal-excerpt-box {
+      background-color: var(--surface-container-low);
+      border-inline-start: 4px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .legal-elements-list {
+      margin: var(--space-md) 0 0;
+      padding-inline-start: var(--space-lg);
+    }
+    .legal-elements-list li {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: var(--space-lg);
+    }
+    table.broadsheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+    .broadsheet-table thead th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+    }
+    .broadsheet-table tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--rule-column);
+      vertical-align: top;
+    }
+    .broadsheet-table tbody tr:last-child td {
+      border-bottom: var(--rule-ink);
+    }
+
+    /* Section 2: Iraq Interactive Map */
+    .map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .map-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+    .map-canvas-panel {
+      border: 1px solid var(--outline);
+      background-color: var(--map-backdrop);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    #iraq-map-container {
+      width: 100%;
+      min-height: 500px;
+      position: relative;
+    }
+    #iraq-map-svg {
+      width: 100%;
+      height: 500px;
+      display: block;
+    }
+    .map-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md) var(--space-lg);
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule-ink);
+      background-color: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      border: 1px solid var(--on-surface);
+    }
+    .swatch-genocide { background-color: var(--primary); }
+    .swatch-humanity { background-color: var(--tertiary); }
+    .swatch-suppression { background-color: var(--data-4); }
+    .swatch-marsh { background-color: var(--marsh-fill); border-color: var(--marsh-stroke); }
+
+    /* SVG Map Styles */
+    .svg-country-neighbor {
+      fill: var(--surface-container-low);
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+    }
+    .svg-country-iraq {
+      fill: var(--background);
+      stroke: var(--outline);
+      stroke-width: 2;
+    }
+    .svg-marsh-zone {
+      fill: var(--marsh-fill);
+      stroke: var(--marsh-stroke);
+      stroke-width: 1.2;
+      stroke-dasharray: 4 3;
+      opacity: 0.9;
+    }
+    .svg-river {
+      fill: none;
+      stroke: var(--river-stroke);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      opacity: 0.85;
+    }
+    .svg-country-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--on-surface-variant);
+      pointer-events: none;
+    }
+    .svg-river-label {
+      font-family: var(--font-quote);
+      font-size: 11px;
+      font-weight: 700;
+      fill: var(--river-stroke);
+      pointer-events: none;
+    }
+    .map-pin-group {
+      cursor: pointer;
+    }
+    .map-pin-ring {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 1.5;
+      opacity: 0;
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+    .map-pin-group.is-active .map-pin-ring {
+      opacity: 1;
+    }
+    .map-pin-dot {
+      stroke: var(--background);
+      stroke-width: 2;
+      transition: transform var(--dur-micro) var(--ease-out);
+    }
+    .map-pin-group:hover .map-pin-dot,
+    .map-pin-group:focus-visible .map-pin-dot {
+      transform: scale(1.25);
+    }
+    .pin-cat-genocide { fill: var(--primary); }
+    .pin-cat-humanity { fill: var(--tertiary); }
+    .pin-cat-suppression { fill: var(--data-4); }
+    .map-pin-text {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 700;
+      fill: var(--on-surface);
+      paint-order: stroke;
+      stroke: var(--background);
+      stroke-width: 3px;
+      stroke-linejoin: round;
+    }
+
+    .map-dossier-panel {
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      background-color: var(--background);
+      padding: var(--space-md) 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .map-quick-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .map-quick-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border: 1px solid var(--outline-variant);
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      cursor: pointer;
+    }
+    .map-quick-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Section 3: Timeline & Document Viewer */
+    .timeline-rail {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      margin-bottom: var(--space-lg);
+    }
+    .timeline-node {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: right;
+      min-height: 72px;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      border-inline-start: var(--rule-column);
+      background-color: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .timeline-node:first-child { border-inline-start: 0; }
+    .timeline-node:hover { background-color: var(--surface-container-low); }
+    .timeline-node.is-active {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-bottom: 3px solid var(--primary);
+    }
+    .timeline-year {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--primary);
+    }
+    .timeline-node.is-active .timeline-year { color: var(--on-primary-container); }
+    .timeline-short {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      margin-top: var(--space-xs);
+    }
+
+    /* Archival Document Viewer */
+    .doc-viewer {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      border: 1px solid var(--outline);
+      background-color: var(--surface-container-low);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .doc-viewer-sheet {
+      background-color: var(--background);
+      border: 1px solid var(--outline);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .doc-stamp-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-sm);
+    }
+    .doc-ref-stamp {
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .doc-verbatim {
+      background-color: var(--surface-container-low);
+      border-inline-start: 3px solid var(--outline);
+      padding: var(--space-md);
+    }
+    .doc-evidence-sidebar {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .evidence-kv {
+      border-top: var(--rule-column);
+      padding-top: var(--space-sm);
+    }
+    .evidence-kv-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+    .evidence-kv-val {
+      font-weight: 700;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+
+    /* Case Cards Grid */
+    .cases-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(310px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .case-card-wrap {
+      container-type: inline-size;
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-md) 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+      background-color: var(--background);
+    }
+    .case-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .case-details-drawer {
+      border-top: var(--rule-column);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-xs);
+      color: var(--on-surface-variant);
+      font-size: 0.95rem;
+    }
+
+    /* Marshlands Data Strip (Exact documented contraction) */
+    .marsh-stats-panel {
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg) 0;
+      margin-top: var(--space-xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+    .bar-row {
+      margin-bottom: var(--space-md);
+    }
+    .bar-row-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: var(--space-xs);
+    }
+    .bar-track {
+      width: 100%;
+      height: 20px;
+      background-color: var(--surface-container);
+    }
+    .bar-fill-marsh {
+      height: 100%;
+      background-color: var(--secondary);
+    }
+    .bar-fill-loss {
+      height: 100%;
+      background-color: var(--primary);
+    }
+
+    /* Section 4: Psychological, Social, Cultural Violations */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+    }
+    .pillar-col {
+      border-inline-start: var(--rule-column);
+      padding: var(--space-lg);
+    }
+    .pillar-col:first-child {
+      border-inline-start: 0;
+      padding-inline-start: 0;
+    }
+    .pillar-col:last-child {
+      padding-inline-end: 0;
+    }
+    .pillar-num {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.75rem;
+      color: var(--primary);
+      line-height: 1;
+      margin-bottom: var(--space-xs);
+    }
+    .pillar-list {
+      padding-inline-start: var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .pillar-list li {
+      margin-bottom: var(--space-sm);
+    }
+    .historic-callout {
+      background-color: var(--surface-container-low);
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+
+    /* Section 5: Interactive Quiz */
+    .quiz-shell {
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+    }
+    .quiz-status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      padding: var(--space-md) var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .quiz-question-card {
+      border: 1px solid var(--outline);
+      background-color: var(--background);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+    }
+    .quiz-options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .quiz-option-btn {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      text-align: right;
+      min-height: 52px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option-btn:hover:not(:disabled) {
+      background-color: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+    .quiz-option-btn.is-correct {
+      background-color: var(--positive-container);
+      border-color: var(--positive);
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+    .quiz-option-btn.is-wrong {
+      background-color: var(--error-container);
+      border-color: var(--error);
+      color: var(--on-surface);
+    }
+    .quiz-option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border: 1px solid var(--outline);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .quiz-feedback-box {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-inline-start: 4px solid var(--outline);
+      background-color: var(--surface-container-low);
+    }
+    .quiz-feedback-box.feedback-pass { border-inline-start-color: var(--positive); }
+    .quiz-feedback-box.feedback-fail { border-inline-start-color: var(--error); }
+
+    .quiz-summary-panel {
+      background-color: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      padding: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .domain-scores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .domain-score-cell {
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+    }
+
+    /* Footer Sources Note */
+    .sources-footer {
+      border-top: var(--rule-masthead);
+      padding-top: var(--space-lg);
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+    }
+
+    /* Container & Responsive Queries */
+    @container (max-width: 340px) {
+      .case-card-top { flex-direction: column; align-items: flex-start; }
+    }
+
+    @media (max-width: 960px) {
+      .masthead-body,
+      .legal-layout,
+      .map-workspace,
+      .doc-viewer,
+      .marsh-stats-panel {
+        grid-template-columns: 1fr;
+      }
+      .columns-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-md);
+      }
+      .col-metric {
+        border-inline-start: 0;
+        border-top: var(--rule-column);
+        padding: var(--space-sm) 0;
+      }
+      .col-metric:nth-child(1),
+      .col-metric:nth-child(2) { border-top: 0; }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .pillar-col {
+        border-inline-start: 0;
+        border-top: var(--rule-column);
+        padding: var(--space-lg) 0;
+      }
+      .pillar-col:first-child { border-top: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .columns-strip,
+      .quiz-options-grid,
+      .domain-scores-grid {
+        grid-template-columns: 1fr;
+      }
+      #iraq-map-container,
+      #iraq-map-svg {
+        min-height: 390px;
+        height: 390px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- MASTHEAD -->
+    <header class="masthead-wrap">
+      <div class="masthead-top-bar">
+        <span class="masthead-desk">ملف تعليمي وتوثيقي • التاريخ القانوني والاجتماعي الحديث</span>
+        <span class="masthead-meta">قانون المحكمة الجنائية العراقية العليا رقم <bdi dir="ltr">10</bdi> لسنة <bdi dir="ltr">2005</bdi> • حقبة <bdi dir="ltr">1968–2003</bdi></span>
+      </div>
+
+      <nav class="masthead-nav" aria-label="أقسام المنصة التعليمية">
+        <button type="button" class="nav-jump is-active" onclick="scrollToSection('sec-legal', this)">أولاً: الإطار القانوني</button>
+        <button type="button" class="nav-jump" onclick="scrollToSection('sec-map', this)">ثانياً: الخريطة الجغرافية</button>
+        <button type="button" class="nav-jump" onclick="scrollToSection('sec-timeline', this)">ثالثاً: الخط الزمني والقضايا</button>
+        <button type="button" class="nav-jump" onclick="scrollToSection('sec-social', this)">رابعاً: الانتهاكات المجتمعية</button>
+        <button type="button" class="nav-jump" onclick="scrollToSection('sec-quiz', this)">خامساً: الاختبار التفاعلي</button>
+      </nav>
+
+      <div class="masthead-body">
+        <div>
+          <h1>منصة تعليمية تفاعلية: جرائم نظام البعث في العراق</h1>
+          <p class="standfirst">
+            دراسة منهجية شاملة توثّق الجرائم الدولية والانتهاكات الجسيمة التي ارتكبها نظام البعث في العراق (<bdi dir="ltr">1968–2003</bdi>)، استناداً إلى التكييف القانوني في قانون المحكمة الجنائية العراقية العليا رقم <bdi dir="ltr">10</bdi> لسنة <bdi dir="ltr">2005</bdi>، والوقائع القضائية الموثقة، وآثارها النفسية والاجتماعية والثقافية.
+          </p>
+        </div>
+
+        <aside class="study-progress-box" aria-label="تتبع التقدم الدراسي">
+          <div class="label-voice">مؤشر الإنجاز الدراسي في المنصة</div>
+          <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="study-progress-aria">
+            <div class="progress-bar-fill" id="study-progress-fill"></div>
+          </div>
+          <p id="study-progress-text" style="font-size: 0.9rem; color: var(--on-surface-variant);">
+            ابدأ باستعراض القضايا الموثقة والإجابة عن الاختبار لتسجيل تقدمك تلقائياً.
+          </p>
+        </aside>
+      </div>
+    </header>
+
+    <!-- KEY METRICS ROW (Broadsheet Hairline Columns) -->
+    <section class="columns-strip" aria-label="أرقام موثقة من السجل القضائي والتاريخي">
+      <div class="col-metric">
+        <div class="col-metric-label">ضحايا عمليات الأنفال (1988)</div>
+        <div class="col-metric-val num-tabular">~182,000</div>
+        <div class="col-metric-note">مغيب وشهيد وتدمير أكثر من 4,000 قرية</div>
+      </div>
+      <div class="col-metric">
+        <div class="col-metric-label">شهداء القصف الكيميائي في حلبجة</div>
+        <div class="col-metric-val num-tabular">~5,000</div>
+        <div class="col-metric-note">شهيد في 16 آذار 1988 وأكثر من 10,000 مصاب</div>
+      </div>
+      <div class="col-metric">
+        <div class="col-metric-label">المحافظات المنتفضة في آذار 1991</div>
+        <div class="col-metric-val num-tabular">14 / 18</div>
+        <div class="col-metric-note">محافظة واجهت قمعاً عسكرياً ومقابر جماعية</div>
+      </div>
+      <div class="col-metric">
+        <div class="col-metric-label">معدومو الدجيل وتجار بغداد</div>
+        <div class="col-metric-val num-tabular">148 + 42</div>
+        <div class="col-metric-note">148 شهيداً في الدجيل (1982) و42 تاجراً (1992)</div>
+      </div>
+    </section>
+
+    <!-- SECTION 1: LEGAL FRAMEWORK -->
+    <section id="sec-legal" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">المحور الأول • التكييف القانوني الدولي والوطني</span>
+        <h2>التعريفات القانونية في قانون المحكمة الجنائية العراقية العليا لسنة <bdi dir="ltr">2005</bdi></h2>
+        <p class="section-standfirst">
+          اعتمد المشرّع العراقي في القانون رقم (<bdi dir="ltr">10</bdi>) لسنة <bdi dir="ltr">2005</bdi> معايير القانون الجنائي الدولي ونظام روما الأساسي لتصنيف الجرائم المرتكبة بين <bdi dir="ltr">17</bdi> تموز <bdi dir="ltr">1968</bdi> و<bdi dir="ltr">1</bdi> أيار <bdi dir="ltr">2003</bdi> إلى أربع مواد أساسية، تحدد كل منها الأركان القانونية والقصد الجرمي.
+        </p>
+      </div>
+
+      <div class="legal-layout">
+        <div>
+          <div class="article-tabs" role="tablist" aria-label="مواد قانون المحكمة الجنائية العراقية العليا">
+            <button type="button" class="btn btn-tab is-selected" role="tab" aria-selected="true" onclick="selectLegalArticle('art11', this)">المادة (11): الإبادة الجماعية</button>
+            <button type="button" class="btn btn-tab" role="tab" aria-selected="false" onclick="selectLegalArticle('art12', this)">المادة (12): الجرائم ضد الإنسانية</button>
+            <button type="button" class="btn btn-tab" role="tab" aria-selected="false" onclick="selectLegalArticle('art13', this)">المادة (13): جرائم الحرب</button>
+            <button type="button" class="btn btn-tab" role="tab" aria-selected="false" onclick="selectLegalArticle('art14', this)">المادة (14): انتهاكات القوانين العراقية</button>
+          </div>
+
+          <div class="legal-detail-panel" id="legal-detail-panel">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div>
+          <h3>مقارنة الأركان الجوهرية للجرائم الدولية الثلاث</h3>
+          <p style="font-size: 0.95rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">
+            يساعد هذا الجدول على التمييز الدقيق بين التوصيفات القانونية التي استندت إليها المحكمة في إصدار أحكامها:
+          </p>
+          <div class="table-wrap">
+            <table class="broadsheet-table">
+              <thead>
+                <tr>
+                  <th>نوع الجريمة</th>
+                  <th>الشرط الجوهري / القصد</th>
+                  <th>نموذج موثق في العراق</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>الإبادة الجماعية</strong><br><span class="tag">المادة 11</span></td>
+                  <td>قصد خاص بإهلاك جماعة قومية أو إثنية أو عرقية أو دينية كلياً أو جزئياً.</td>
+                  <td>حملات الأنفال (1988)، القصف الكيميائي لحلبجة، تهجير وتغييب الكورد الفيليين.</td>
+                </tr>
+                <tr>
+                  <td><strong>الجرائم ضد الإنسانية</strong><br><span class="tag">المادة 12</span></td>
+                  <td>هجوم واسع النطاق أو منهجي موجه ضد السكان المدنيين مع العلم بالهجوم.</td>
+                  <td>مجزرة الدجيل (1982)، قمع الانتفاضة الشعبانية (1991)، إعدام التجار (1992)، صلاة الجمعة (1999).</td>
+                </tr>
+                <tr>
+                  <td><strong>جرائم الحرب</strong><br><span class="tag">المادة 13</span></td>
+                  <td>انتهاك جسيم لاتفاقيات جنيف وأعراف النزاعات المسلحة الدولية أو غير الدولية.</td>
+                  <td>استخدام الأسلحة الكيميائية المحرمة دولياً، تدمير القرى والمراقد، وتجفيف بيئة الأهوار.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE IRAQ VECTOR MAP -->
+    <section id="sec-map" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">المحور الثاني • التوزيع الجغرافي للانتهاكات</span>
+        <h2>خريطة العراق التفاعلية للمواقع التاريخية الموثقة</h2>
+        <p class="section-standfirst">
+          استعرض التوزع الجغرافي لأبرز الجرائم عبر محافظات العراق من أقصى الشمال في حلبجة ومناطق الأنفال، مروراً بصلاح الدين وبغداد، وصولاً إلى النجف وكربلاء والأهوار الجنوبية والبصرة. اختر أي موقع على الخريطة أو صفّ المواقع حسب التوصيف القانوني.
+        </p>
+      </div>
+
+      <div class="map-controls" role="group" aria-label="تصفية المواقع الجغرافية على الخريطة">
+        <button type="button" class="btn btn-tab is-selected" onclick="filterMapSites('all', this)">جميع المواقع الموثقة (9)</button>
+        <button type="button" class="btn btn-tab" onclick="filterMapSites('genocide', this)">جرائم الإبادة الجماعية</button>
+        <button type="button" class="btn btn-tab" onclick="filterMapSites('humanity', this)">الجرائم ضد الإنسانية</button>
+        <button type="button" class="btn btn-tab" onclick="filterMapSites('suppression', this)">قمع الانتفاضات وتدمير البيئة</button>
+      </div>
+
+      <div class="map-workspace">
+        <div class="map-canvas-panel">
+          <div id="iraq-map-container">
+            <svg id="iraq-map-svg" role="img" aria-label="خريطة متجهية للعراق توضح مواقع الجرائم الموثقة: حلبجة، الدجيل، بغداد، الأنفال، النجف وكربلاء، الأهوار، البصرة، نقرة السلمان"></svg>
+          </div>
+          <div class="map-legend-bar">
+            <span class="legend-item"><span class="legend-swatch swatch-genocide"></span> إبادة جماعية</span>
+            <span class="legend-item"><span class="legend-swatch swatch-humanity"></span> جرائم ضد الإنسانية</span>
+            <span class="legend-item"><span class="legend-swatch swatch-suppression"></span> قمع داخلي وتجفيف</span>
+            <span class="legend-item"><span class="legend-swatch swatch-marsh"></span> مسطحات الأهوار الجنوبية</span>
+            <span style="margin-inline-start: auto; color: var(--on-surface-variant);">الحدود الجغرافية: <bdi dir="ltr">Natural Earth</bdi> (نطاق عام)</span>
+          </div>
+        </div>
+
+        <aside class="map-dossier-panel" id="map-dossier-panel" aria-live="polite">
+          <!-- Populated by JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 3: TIMELINE, DOCUMENT VIEWER & CASE FILES -->
+    <section id="sec-timeline" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">المحور الثالث • السجل الزمني والوثائق القضائية</span>
+        <h2>الخط الزمني التفاعلي وملفات القضايا الكبرى (<bdi dir="ltr">1968–2005</bdi>)</h2>
+        <p class="section-standfirst">
+          تنقّل عبر المحطات المفصلية في تاريخ النظام لاستعراض الوثيقة التاريخية أو القرار المرتبط بكل مرحلة في عارض الوثائق المخصص، ثم تصفح بطاقات القضايا السبع الرئيسية الموثقة.
+        </p>
+      </div>
+
+      <!-- Interactive Timeline Rail -->
+      <div class="timeline-rail" role="tablist" aria-label="الخط الزمني للمحطات التاريخية">
+        <button type="button" class="timeline-node is-active" role="tab" aria-selected="true" onclick="selectTimelineMilestone(0, this)">
+          <span class="timeline-year num-tabular">1980</span>
+          <span class="timeline-short">تهجير الكورد الفيليين</span>
+        </button>
+        <button type="button" class="timeline-node" role="tab" aria-selected="false" onclick="selectTimelineMilestone(1, this)">
+          <span class="timeline-year num-tabular">1982</span>
+          <span class="timeline-short">مجزرة الدجيل</span>
+        </button>
+        <button type="button" class="timeline-node" role="tab" aria-selected="false" onclick="selectTimelineMilestone(2, this)">
+          <span class="timeline-year num-tabular">1988</span>
+          <span class="timeline-short">حلبجة والأنفال</span>
+        </button>
+        <button type="button" class="timeline-node" role="tab" aria-selected="false" onclick="selectTimelineMilestone(3, this)">
+          <span class="timeline-year num-tabular">1991</span>
+          <span class="timeline-short">الانتفاضة الشعبانية</span>
+        </button>
+        <button type="button" class="timeline-node" role="tab" aria-selected="false" onclick="selectTimelineMilestone(4, this)">
+          <span class="timeline-year num-tabular">1992</span>
+          <span class="timeline-short">إعدام التجار</span>
+        </button>
+        <button type="button" class="timeline-node" role="tab" aria-selected="false" onclick="selectTimelineMilestone(5, this)">
+          <span class="timeline-year num-tabular">1993–1998</span>
+          <span class="timeline-short">تجفيف الأهوار</span>
+        </button>
+        <button type="button" class="timeline-node" role="tab" aria-selected="false" onclick="selectTimelineMilestone(6, this)">
+          <span class="timeline-year num-tabular">1999</span>
+          <span class="timeline-short">أحداث صلاة الجمعة</span>
+        </button>
+      </div>
+
+      <!-- Archival Document Viewer -->
+      <div class="doc-viewer" id="doc-viewer" aria-live="polite">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Case Files Interactive Grid -->
+      <div class="cases-filter-row">
+        <div>
+          <h3>ملفات القضايا الجنائية والانتهاكات الموثقة</h3>
+          <span style="color: var(--on-surface-variant); font-size: 0.92rem;">اضغط على «عرض التفاصيل» لقراءة الوقائع، أو علّم الملف كـ«تمت دراسته» لتحديث مؤشر الإنجاز.</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-xs);">
+          <button type="button" class="btn btn-tab is-selected" onclick="filterCaseCards('all', this)">الكل (7)</button>
+          <button type="button" class="btn btn-tab" onclick="filterCaseCards('genocide', this)">إبادة جماعية</button>
+          <button type="button" class="btn btn-tab" onclick="filterCaseCards('humanity', this)">ضد الإنسانية</button>
+        </div>
+      </div>
+
+      <div class="card-grid" id="cases-grid">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Marshlands Contraction Quantitative Strip -->
+      <div class="marsh-stats-panel">
+        <div>
+          <span class="tag">دليل بيئي وبشري موثق</span>
+          <h3 style="margin-top: var(--space-xs);">انحسار مساحة الأهوار الجنوبية بفعل مشاريع التجفيف</h3>
+          <p style="margin-top: var(--space-sm); color: var(--on-surface-variant);">
+            لم يكن تجفيف أهوار الجبايش والحمار والحويزة في التسعينيات مشروعاً زراعياً، بل عقاباً جماعياً استهدف القضاء على البيئة المائية التي احتمى بها المنتفضون عام <bdi dir="ltr">1991</bdi>، ما أدى إلى فقدان نحو <bdi dir="ltr">90%</bdi> من المساحة المائية الأصلية وتهجير مئات الآلاف من عرب الأهوار.
+          </p>
+        </div>
+        <div>
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span>المساحة الأصلية للأهوار قبل التجفيف (السبعينيات)</span>
+              <span class="num-tabular">100%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-marsh" style="width: 100%;"></div></div>
+          </div>
+          <div class="bar-row">
+            <div class="bar-row-head">
+              <span>المساحة المجففة والمدمرة بحلول مطلع الألفية</span>
+              <span class="num-tabular">~90%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-loss" style="width: 90%;"></div></div>
+          </div>
+          <div class="bar-row" style="margin-bottom: 0;">
+            <div class="bar-row-head">
+              <span>النسبة المتبقية من المسطحات المائية قبيل 2003</span>
+              <span class="num-tabular">~10%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill-marsh" style="width: 10%;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PSYCHOLOGICAL, SOCIAL & CULTURAL VIOLATIONS -->
+    <section id="sec-social" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">المحور الرابع • تدمير البنية المجتمعية والهوية الوطنية</span>
+        <h2>الانتهاكات النفسية والاجتماعية والثقافية</h2>
+        <p class="section-standfirst">
+          لم تقتصر سياسات النظام على القتل والتهجير المباشر، بل امتدت إلى هندسة قسرية للوعي والمجتمع العراقي عبر الإرهاب النفسي المزمن، وتفكيك الثقة الأسرية، وتبعيث التعليم وطمس التنوع الثقافي والديني.
+        </p>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="pillar-col">
+          <div class="pillar-num num-tabular">01</div>
+          <h3>الانتهاكات النفسية والإرهاب المنظم</h3>
+          <ul class="pillar-list">
+            <li><strong>الترويع والعقوبات البدنية:</strong> ممارسات قطع الآذان والأيدي ووشم الجباه، وعمليات «فدائيو صدام» في الساحات العامة لبث الرعب.</li>
+            <li><strong>تجرّم العائلات وإذلالها:</strong> إجبار أسر المعدومين على التبرؤ العلني من أبنائها ومنع إقامة مجالس العزاء، وصولاً إلى استيفاء «أثمان الرصاص» من ذوي الضحايا.</li>
+            <li><strong>صدمة المفقودين والمقابر الجماعية:</strong> إبقاء مئات الآلاف من العائلات في حالة انتظار نفسي قاسٍ لعقود دون إعلان مصير أبنائهم المغيبين.</li>
+          </ul>
+          <span class="tag">أدوات القهر النفسي</span>
+        </article>
+
+        <article class="pillar-col">
+          <div class="pillar-num num-tabular">02</div>
+          <h3>الانتهاكات الاجتماعية وتفكيك الأسرة</h3>
+          <ul class="pillar-list">
+            <li><strong>منظومة المخبر السري:</strong> زرع الشك داخل الأسرة الواحدة والمدرسة والحي السكني عبر تقارير الأمن والحزب، ما حطم الروابط الاجتماعية والعشائرية.</li>
+            <li><strong>عسكرة الطفولة والشباب:</strong> زج الأطفال والفتيان في تنظيمات «أشبال صدام» و«الطلائع» و«الفتوة» وتدريبهم على السلاح والولاء المطلق للحزب.</li>
+            <li><strong>معاناة المرأة والأرامل:</strong> تحمل النساء أعباء الفقد والفقر والملاحقة الأمنية بعد تغييب أو إعدام الأزواج والأبناء، فضلاً عن التضييق المعيشي والحصار.</li>
+          </ul>
+          <span class="tag">تمزيق النسيج الاجتماعي</span>
+        </article>
+
+        <article class="pillar-col">
+          <div class="pillar-num num-tabular">03</div>
+          <h3>الانتهاكات الثقافية والدينية والفكرية</h3>
+          <ul class="pillar-list">
+            <li><strong>تبعيث المناهج والجامعات:</strong> ربط القبول الجامعي والترقيات الوظيفية بالانتماء الحزبي، وتفريغ المناهج التاريخية والأدبية لتمجيد الحزب والقائد.</li>
+            <li><strong>استهداف الحوزة العلمية والمفكرين:</strong> إعدام المرجع والمفكر السيد محمد باقر الصدر وشقيقته بنت الهدى (1980)، وملاحقة العلماء، وتصفية السيد محمد محمد صادق الصدر ونجليه (1999).</li>
+            <li><strong>محو التنوع الثقافي واللغوي:</strong> سياسات التعريب القسري في كركوك وسنجار ومناطق الأقليات، وحظر الكتب الدينية والفكرية المستقلة.</li>
+          </ul>
+          <span class="tag">الإبادة الثقافية والفكرية</span>
+        </article>
+      </div>
+
+      <blockquote class="historic-callout">
+        <div class="label-voice" style="color: var(--primary); margin-bottom: var(--space-xs);">مقتطف توثيقي في الأثر الإنساني والحقوقي</div>
+        <p class="quote-voice" style="max-width: none;">
+          «إنّ الانتهاك المنهجي لحق الحياة والكرامة في ظل الأنظمة الشمولية لا ينتهي بإغلاق السجون أو سقوط السلطة؛ بل يترك أثره العميق في الذاكرة الجمعية للمجتمع، وهو ما يجعل التوثيق الأكاديمي والمساءلة القانونية الضمانة الأولى لعدم تكرار المأساة وحماية السلم الأهلي.»
+        </p>
+      </blockquote>
+    </section>
+
+    <!-- SECTION 5: INTERACTIVE QUIZ -->
+    <section id="sec-quiz" class="section-block">
+      <div class="section-header">
+        <span class="section-kicker">المحور الخامس • قياس الفهم والاستيعاب</span>
+        <h2>الاختبار التفاعلي الشامل لمادة جرائم نظام البعث</h2>
+        <p class="section-standfirst">
+          اختبر معرفتك بالأسس القانونية والتواريخ والوقائع الموثقة من خلال عشرة أسئلة متعددة الاختيارات. تظهر التغذية الراجعة الفورية والشرح التفصيلي مباشرة بعد كل إجابة.
+        </p>
+      </div>
+
+      <div class="quiz-shell">
+        <div class="quiz-status-strip">
+          <div>
+            <span class="label-voice" style="color: var(--on-surface-variant);">النتيجة الحالية: </span>
+            <strong class="num-tabular" id="quiz-score-readout" style="color: var(--primary); font-size: 1.15rem;">0 / 10</strong>
+            <span style="margin-inline-start: var(--space-md); color: var(--on-surface-variant); font-size: 0.92rem;" id="quiz-answered-readout">لم يتم الإجابة عن أي سؤال بعد</span>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary" id="quiz-reset-btn" onclick="handleResetQuiz(this)">إعادة الاختبار</button>
+          </div>
+        </div>
+
+        <div id="quiz-questions-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="quiz-summary-panel" id="quiz-summary-panel" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SOURCES FOOTER -->
+    <footer class="sources-footer">
+      <strong>المصادر والمرجعية العلمية:</strong> قانون المحكمة الجنائية العراقية العليا رقم (<bdi dir="ltr">10</bdi>) لسنة <bdi dir="ltr">2005</bdi> وأحكامها في قضايا الدجيل والأنفال وحلبجة والانتفاضة الشعبانية وتهجير الكورد الفيليين وإعدام التجار وأحداث صلاة الجمعة؛ مقررات المنهج الأكاديمي لمادة «جرائم نظام البعث في العراق»؛ بيانات الحدود الجغرافية من <bdi dir="ltr">Natural Earth (50m)</bdi> النطاق العام.
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA LAYER (Backtick template literals throughout for defensive JS)
+    // =========================================================================
+
+    const LEGAL_ARTICLES = {
+      art11: {
+        code: `المادة (11) — قانون المحكمة الجنائية العراقية العليا`,
+        title: `جريمة الإبادة الجماعية (Genocide)`,
+        excerpt: `«تعني الإبادة الجماعية أياً من الأفعال المدرجة أدناه المرتكبة بقصد إهلاك جماعة قومية أو إثنية أو عرقية أو دينية بصفتها هذه، إهلاكاً كلياً أو جزئياً: قتل أفراد الجماعة، إلحاق أذى جسدي أو روحي خطير بأفراد الجماعة، إخضاع الجماعة عمداً لأحوال معيشية يقصد بها إهلاكها الفعلي كلياً أو جزئياً...»`,
+        elements: [
+          `القصد الجنائي الخاص (النية المبيتة): وجود إرادة واضحة لتدمير الجماعة المستهدفة كلياً أو جزئياً بسبب هويتها القومية أو الدينية أو الإثنية.`,
+          `الأفعال الخمسة المحددة: القتل، الأذى الجسدي أو النفسي الجسيم، فرض ظروف معيشية مهلكة، منع الإنجاب، أو نقل الأطفال قسراً.`,
+          `التطبيق القضائي في العراق: أدانت المحكمة قادة النظام بهذه التهمة في قضيتي عمليات الأنفال (1988) والقصف الكيميائي لمدينة حلبجة وقضية الكورد الفيليين.`
+        ]
+      },
+      art12: {
+        code: `المادة (12) — قانون المحكمة الجنائية العراقية العليا`,
+        title: `الجرائم ضد الإنسانية (Crimes Against Humanity)`,
+        excerpt: `«تعني الجريمة ضد الإنسانية أياً من الأفعال المدرجة أدناه متى ارتكبت في إطار هجوم واسع النطاق أو منهجي موجه ضد أية مجموعة من السكان المدنيين، وعن علم بهذا الهجوم: القتل العمد، الإبادة، الاسترقاق، إبعاد السكان أو النقل القسري، السجن أو الحرمان الشديد من الحرية البدنية، التعذيب، الاضطهاد، الاختفاء القسري...»`,
+        elements: [
+          `الطابع الواسع أو المنهجي: لا يشترط وجود نزاع مسلح خارجي، بل يكفي أن تكون الأفعال جزءاً من سياسة دولة منظمة ومتكررة ضد المدنيين.`,
+          `المدنيون كهدف مباشر: توجيه العنف نحو السكان المدنيين العزل دون تمييز، شمولاً للاعتقالات التعسفية والإعدامات الصورية والمقابر الجماعية.`,
+          `التطبيق القضائي في العراق: شملت أحكام الإدانة بهذه المادة مجزرة الدجيل (1982)، وقمع الانتفاضة الشعبانية (1991)، وإعدام التجار (1992)، وقمع صلاة الجمعة (1999).`
+        ]
+      },
+      art13: {
+        code: `المادة (13) — قانون المحكمة الجنائية العراقية العليا`,
+        title: `جرائم الحرب (War Crimes)`,
+        excerpt: `«تعني جرائم الحرب: الانتهاكات الجسيمة لاتفاقيات جنيف المؤرخة في 12 آب 1949، والانتهاكات الخطيرة الأخرى للقوانين والأعراف السارية على المنازعات المسلحة الدولية وغير الدولية، بما فيها توجيه الهجمات عمداً ضد السكان المدنيين والأعيان المدنية واستخدام الأسلحة السامة والغازات الخانقة.»`,
+        elements: [
+          `الارتباط بنزاع مسلح: تقع الأفعال أثناء الحرب الدولية (كالحرب العراقية الإيرانية وغزو الكويت) أو النزاع المسلح غير الدولي داخل العراق.`,
+          `حظر الأسلحة المحرمة والأهداف المدنية: يحظر القانون الدولي العرفي والاتفاقي استخدام الغازات السامة (حلبجة) وتدمير القرى والمقدسات الدينية (النجف وكربلاء 1991).`,
+          `تجنيد الأطفال وتدمير الممتلكات: إدراج الانتهاكات الجسيمة للممتلكات غير المبررة بالضرورة العسكرية وتجفيف بيئة السكان.`
+        ]
+      },
+      art14: {
+        code: `المادة (14) — قانون المحكمة الجنائية العراقية العليا`,
+        title: `انتهاكات القوانين العراقية`,
+        excerpt: `«تختص المحكمة بالنظر في الجرائم الآتية وفقاً للقوانين العراقية: التدخل في شؤون القضاء أو التأثير في استقلاليته، هدر الثروة الوطنية وتبديدها، إساءة استخدام المنصب والسعي وراء سياسات كادت أن تؤدي إلى التهديد بالحرب أو استخدام القوات المسلحة العراقية ضد دولة عربية مجاورة.»`,
+        elements: [
+          `تقويض استقلال القضاء: إنشاء محاكم استثنائية كـ«محكمة الثورة» التي أصدرت أحكام الإعدام الجماعية في الدجيل وقضية التجار دون ضمانات دفاع حقيقية.`,
+          `تبديد الثروة الوطنية: تسخير موارد الدولة النفطية والمالية لتمويل الحروب العبثية والأجهزة القمعية على حساب التنمية ومعيشة المواطنين.`,
+          `العدوان على الجوار: استدراج البلاد إلى حروب مدمرة (1980–1988 ثم غزو الكويت 1990) وما نجم عنها من عقوبات وحصار شامل.`
+        ]
+      }
+    };
+
+    const IRAQ_SITES = [
+      {
+        id: `halabja`,
+        name: `حلبجة`,
+        region: `إقليم كردستان العراق — شمال شرق`,
+        lon: 45.986,
+        lat: 35.177,
+        category: `genocide`,
+        catLabel: `إبادة جماعية وجريمة حرب`,
+        date: `16 آذار 1988`,
+        victims: `قرابة 5,000 شهيد و10,000 مصاب`,
+        summary: `قصف جوي مركز بغازات الخردل والأعصاب (السارين، التابون، الفيكس) أودى بحياة آلاف المدنيين في ساعات وألحق آثاراً وراثية وبيئية ممتدة.`
+      },
+      {
+        id: `anfal`,
+        name: `مناطق الأنفال (كركوك وكرميان)`,
+        region: `شمال العراق — كركوك والسليمانية وأربيل ودهوك`,
+        lon: 44.392,
+        lat: 35.468,
+        category: `genocide`,
+        catLabel: `إبادة جماعية وجرائم ضد الإنسانية`,
+        date: `شباط – أيلول 1988`,
+        victims: `~182,000 مغيب وتدمير +4,000 قرية`,
+        summary: `ثماني حملات عسكرية متعاقبة بقيادة علي حسن المجيد استهدفت مسح الريف الكردي ونقل السكان قسراً إلى معسكرات التجميع ثم الإعدام في الصحراء.`
+      },
+      {
+        id: `dujail`,
+        name: `الدجيل`,
+        region: `محافظة صلاح الدين — شمال بغداد`,
+        lon: 44.234,
+        lat: 33.846,
+        category: `humanity`,
+        catLabel: `جرائم ضد الإنسانية`,
+        date: `تموز 1982`,
+        victims: `148 معدومًا وتجريف 250 ألف دونم`,
+        summary: `عقاب جماعي ضد أهالي الدجيل شمل اعتقال عائلات كاملة ونفيها إلى صحراء السماوة (معتقل ليا) وتجريف بساتين النخيل والحمضيات بعد محاولة اغتيال.`
+      },
+      {
+        id: `feyli`,
+        name: `مناطق الكورد الفيليين (خانقين وبدرة)`,
+        region: `شرق العراق (ديالى، واسط، وبغداد)`,
+        lon: 45.933,
+        lat: 33.122,
+        category: `genocide`,
+        catLabel: `إبادة جماعية وتهجير قسري`,
+        date: `1970 – 1980 وما بعدها`,
+        victims: `مئات الآلاف مهجرون وآلاف المغيبين`,
+        summary: `إسقاط الجنسية العراقية بموجب قرار مجلس قيادة الثورة رقم 666 لسنة 1980، ومصادرة الأملاك وطرد الأسر عبر الحدود وتغييب الشباب في السجون.`
+      },
+      {
+        id: `baghdad`,
+        name: `بغداد (التجار وصلاة الجمعة)`,
+        region: `العاصمة بغداد`,
+        lon: 44.366,
+        lat: 33.315,
+        category: `humanity`,
+        catLabel: `جرائم ضد الإنسانية وقمع داخلي`,
+        date: `1992 و 1999`,
+        victims: `إعدام 42 تاجراً (1992) وعشرات المصلين (1999)`,
+        summary: `شهدت بغداد إعدام 42 تاجراً في يوم واحد بتهم اقتصادية عام 1992، وقمع تظاهرات صلاة الجمعة في مدينة الصدر عقب اغتيال المرجع الصدر عام 1999.`
+      },
+      {
+        id: `najaf_karbala`,
+        name: `النجف الأشرف وكربلاء المقدسة`,
+        region: `الفرات الأوسط`,
+        lon: 44.200,
+        lat: 32.300,
+        category: `humanity`,
+        catLabel: `جرائم ضد الإنسانية وجرائم حرب`,
+        date: `آذار 1991 و شباط 1999`,
+        victims: `آلاف الشهداء وقصف المراقد والحوزة`,
+        summary: `قُصفت المدينتان المقدستان بالأسلحة الثقيلة والمروحيات لقمع الانتفاضة الشعبانية 1991، واغتيل المرجع السيد محمد محمد صادق الصدر في النجف عام 1999.`
+      },
+      {
+        id: `mahawil_salman`,
+        name: `المحاويل ونقرة السلمان (المقابر الجماعية)`,
+        region: `بابل والمثنى — الوسط والجنوب`,
+        lon: 44.527,
+        lat: 30.800,
+        category: `humanity`,
+        catLabel: `مقابر جماعية (إبادة وجرائم ضد الإنسانية)`,
+        date: `1988 – 1991`,
+        victims: `مئات المواقع وعشرات الآلاف من الرفات`,
+        summary: `ضمّت صحارى السلمان والمحاويل مقابر جماعية كبرى دُفن فيها ضحايا الأنفال والانتفاضة الشعبانية أحياءً أو بعد إعدامات ميدانية جماعية.`
+      },
+      {
+        id: `marshes`,
+        name: `الأهوار الجنوبية (الجبايش والحمار والحويزة)`,
+        region: `ذي قار وميسان والبصرة`,
+        lon: 46.950,
+        lat: 31.050,
+        category: `suppression`,
+        catLabel: `تهجير قسري وجريمة بيئية`,
+        date: `1991 – 1998`,
+        victims: `فقدان ~90% من المساحة وتهجير مئات الآلاف`,
+        summary: `حفر قنوات تحويلية وتجفيف ممنهج للأهوار بعد الانتفاضة الشعبانية لتدمير بيئة السكان الأصليين وحرمانهم من مأواهم ومصدر عيشهم التاريخي.`
+      },
+      {
+        id: `basra`,
+        name: `البصرة`,
+        region: `أقصى جنوب العراق`,
+        lon: 47.783,
+        lat: 30.508,
+        category: `suppression`,
+        catLabel: `قمع الانتفاضة الشعبانية`,
+        date: `1 آذار 1991`,
+        victims: `آلاف القتلى والمعتقلين والمقابر الجماعية`,
+        summary: `انطلقت منها شرارة الانتفاضة الشعبانية عقب انسحاب الجيش من الكويت، وواجهت قصفاً دموياً وعمليات إعدام جماعي في شوارعها وسجونها.`
+      }
+    ];
+
+    const TIMELINE_DOCS = [
+      {
+        year: `1980`,
+        ref: `قرار مجلس قيادة الثورة رقم (666)`,
+        docTitle: `إسقاط الجنسية العراقية وتهجير الكورد الفيليين`,
+        verbatim: `«تسقط الجنسية العراقية عن كل عراقي من أصل أجنبي إذا تبين عدم ولائه للوطن والشعب والأهداف القومية والاجتماعية العليا للثورة... ويتولى وزير الداخلية تنفيذ إبعاده.»`,
+        analysis: `شكّل القرار الغطاء الإداري والقانوني الصوري لمصادرة الوثائق الثبوتية والأموال المنقولة وغير المنقولة لمئات الآلاف من الكورد الفيليين، مع احتجاز الشباب في معتقلات سرية وتغييبهم.`,
+        meta: {
+          legalClass: `المادة (11) إبادة جماعية و(12) جرائم ضد الإنسانية`,
+          location: `بغداد، خانقين، بدرة، زرباطية`,
+          verdict: `أقرت المحكمة الجنائية العراقية العليا في 2010 كونها جريمة إبادة جماعية.`
+        }
+      },
+      {
+        year: `1982`,
+        ref: `سجل محكمة الثورة — قضية الدجيل`,
+        docTitle: `أمر العقاب الجماعي وتجريف البساتين في الدجيل`,
+        verbatim: `«حكمت المحكمة بالإعدام شنقاً حتى الموت على المتهمين المذكورين (148 مواطناً)، ومصادرة أموالهم المنقولة وغير المنقولة، وهدم دورهم وتجريف بساتينهم في قضاء الدجيل.»`,
+        analysis: `كشفت ملفات التحقيق في المحكمة الجنائية العراقية العليا أن الإعدامات شملت أحداثاً وقصّراً لم يبلغوا السن القانوني، وأن الاعتقال شمل أكثر من 1,500 شخص من النساء والأطفال والشيوخ نُفوا إلى صحراء السماوة.`,
+        meta: {
+          legalClass: `المادة (12) جرائم ضد الإنسانية`,
+          location: `قضاء الدجيل — محافظة صلاح الدين`,
+          verdict: `أول قضية فصلت فيها المحكمة العليا وأصدرت أحكامها عام 2006.`
+        }
+      },
+      {
+        year: `1988`,
+        ref: `توجيهات القيادة الشمالية — الأنفال وحلبجة`,
+        docTitle: `القصف الكيميائي والمناطق المحظورة (المراحل الثماني للأنفال)`,
+        verbatim: `«يُمنع وجود أي إنسان أو حيوان في القرى المشمولة بالمناطق المحظورة، وتُستخدم كافة الأسلحة الخاصة (الكيميائية) والتدمير الشامل لإخلائها وتجميع السكان ثم تصفيتهم.»`,
+        analysis: `تزامن الهجوم الكيميائي على مدينة حلبجة في 16 آذار 1988 مع المراحل الثماني لحملات الأنفال (شباط–أيلول 1988)، ما أسفر عن دمار شامل للريف الكردي واستشهاد عشرات الآلاف في ساحات القتل والمقابر الجماعية.`,
+        meta: {
+          legalClass: `المادتان (11) إبادة جماعية و(13) جرائم حرب`,
+          location: `حلبجة، كركوك، كرميان، السليمانية، أربيل، دهوك`,
+          verdict: `أدانت المحكمة قادة الحملة بارتكاب إبادة جماعية وجرائم حرب.`
+        }
+      },
+      {
+        year: `1991`,
+        ref: `ملفات المقابر الجماعية — الانتفاضة الشعبانية`,
+        docTitle: `الحملة العسكرية لقمع الانتفاضة في 14 محافظة`,
+        verbatim: `«تُعطى الصلاحية المطلقة لقادة الفيالق والأجهزة الأمنية باستعادة السيطرة على المدن المنتفضة عبر القصف المدفعي والطائرات المروحية وتنفيذ الإعدامات الميدانية الفورية بحق المشتبه بهم.»`,
+        analysis: `شهدت محافظات الوسط والجنوب والشمال انتفاضة شعبية واسعة في آذار 1991، فواجهها النظام باستخدام الأسلحة الثقيلة ضد الأحياء السكنية والمراقد المقدسة في كربلاء والنجف، ودفن الآلاف في مقابر جماعية بالمحاويل والحلة والبصرة.`,
+        meta: {
+          legalClass: `المادة (12) جرائم ضد الإنسانية والمادة (13) جرائم حرب`,
+          location: `14 محافظة عراقية (من البصرة إلى السليمانية)`,
+          verdict: `شكّلت قضية الانتفاضة الشعبانية إحدى أضخم ملفات المحكمة العليا.`
+        }
+      },
+      {
+        year: `1992`,
+        ref: `سجلات المحكمة الخاصة — قضية التجار`,
+        docTitle: `الإعدام الجماعي لاثنين وأربعين تاجراً في بغداد`,
+        verbatim: `«بسبب الارتفاع الحاد في أسعار المواد الغذائية الأساسية في أسواق الشورجة وجميلة، تقرر محاكمة أربعة وأربعين تاجراً وإعدام اثنين وأربعين منهم فوراً في 26 تموز 1992 ومصادرة أملاكهم.»`,
+        analysis: `استخدم النظام التجار كبش فداء لامتصاص النقمة الشعبية الناتجة عن التضخم والحصار الدولي، فجرى اعتقالهم في حملة أمنية واحدة وإعدامهم خلال ساعات من محاكمة تفتقر لأبسط معايير العدالة.`,
+        meta: {
+          legalClass: `المادة (12) جرائم ضد الإنسانية و(14) انتهاك القضاء`,
+          location: `بغداد — أسواق الشورجة وجميلة`,
+          verdict: `قضية مستقلة موثقة في المحكمة الجنائية العراقية العليا.`
+        }
+      },
+      {
+        year: `1993–1998`,
+        ref: `ملف المشاريع الهيدرولوجية القسرية`,
+        docTitle: `تجفيف الأهوار وتهجير عرب الأهوار`,
+        verbatim: `«تحويل مجاري المياه المغذية لأهوار الوسط والجنوب عبر قنوات التصريف الكبرى ومنع عودة السكان إلى التجمعات القصبّية وإحراق القرى المائية على ضفافها.»`,
+        analysis: `خلال سنوات التسعينيات حُرمت الأهوار من مياه دجلة والفرات عبر «نهر صدام» والمصب العام، مما دمّر الحضارة السومرية الممتدة في الأهوار وقضى على الثروة السمكية والجاموس وشرّد مئات الآلاف.`,
+        meta: {
+          legalClass: `المادة (12) النقل القسري للسكان وتدمير البيئة`,
+          location: `ذي قار، ميسان، البصرة (أهوار الحمار والحويزة والجبايش)`,
+          verdict: `وثقتها الأمم المتحدة والمحكمة العليا كجريمة ضد الإنسانية.`
+        }
+      },
+      {
+        year: `1999`,
+        ref: `تقارير الانتفاضة المرجعية — صلاة الجمعة`,
+        docTitle: `اغتيال المرجع الصدر الثاني وقمع المصلين`,
+        verbatim: `«منع التجمعات الدينية لصلاة الجمعة في مدينة الثورة (الصدر) ومحافظات الجنوب، واعتقال أئمة الجمعة والمصلين وإطلاق النار المباشر لتفريق المتظاهرين المطالبين بالتحقيق في الاغتيال.»`,
+        analysis: `عقب اغتيال السيد محمد محمد صادق الصدر ونجليه في النجف الأشرف في 19 شباط 1999، خرج آلاف المصلين في احتجاجات سلمية قُوبلت بحملات اعتقال وإعدامات وهدم مساجد وإغلاق قسري لصلاة الجمعة.`,
+        meta: {
+          legalClass: `المادة (12) اضطهاد ديني وقتل عمد`,
+          location: `النجف الأشرف، بغداد (مدينة الصدر)، البصرة، ميسان`,
+          verdict: `أُدرجت في ملف قمع الحريات الدينية بالمحكمة العليا.`
+        }
+      }
+    ];
+
+    const CASE_CARDS = [
+      {
+        id: `case-dujail`,
+        year: `1982`,
+        category: `humanity`,
+        catText: `جرائم ضد الإنسانية`,
+        title: `مجزرة الدجيل وتجريف البساتين`,
+        summary: `إعدام 148 مواطناً واعتقال مئات العائلات وتجريف 250 ألف دونم من بساتين النخيل والحمضيات بعد حادثة الدجيل.`,
+        details: `بدأت في 8 تموز 1982 واستمرت تداعياتها أربع سنوات؛ حوكم فيها أطفال ورجال مسنون محاكمة جماعية صورية في محكمة الثورة، ونُفيت العائلات إلى صحراء السماوة، وصدرت فيها أولى أحكام الإدانة التاريخية للمحكمة الجنائية العراقية العليا.`
+      },
+      {
+        id: `case-halabja`,
+        year: `1988`,
+        category: `genocide`,
+        catText: `إبادة جماعية وجريمة حرب`,
+        title: `القصف الكيميائي لمدينة حلبجة`,
+        summary: `استخدام الأسلحة الكيميائية المحرمة دولياً في 16 آذار 1988 ما أدى لاستشهاد قرابة 5,000 مدني وإصابة أكثر من 10,000.`,
+        details: `استعمل سلاح الجو مزيجاً من غاز الخردل وغازات الأعصاب القاتلة ضد مدينة مدنية مكتظة، وتسبب في مقتل أسر كاملة في الأزقة والملاجئ، وبقيت آثار التلوث والسرطانات والتشوهات الخلقية تلاحق الناجين لعقود.`
+      },
+      {
+        id: `case-anfal`,
+        year: `1988`,
+        category: `genocide`,
+        catText: `إبادة جماعية وجرائم حرب`,
+        title: `حملات الأنفال الثماني`,
+        summary: `عملية عسكرية وأمنية شاملة في كردستان دمرت أكثر من 4,000 قرية وأدت لتغييب قرابة 182,000 إنسان.`,
+        details: `نُفذت من شباط إلى أيلول 1988 عبر ثماني مراحل متتالية (الأنفال الأولى حتى خاتمة الأنفال)، حيث فُصل الرجال والفتيان عن النساء والأطفال، ونُقلوا بالشاحنات المغلقة إلى صحارى نقرة السلمان والحضر لإعدامهم بالرصاص ودفنهم في مقابر جماعية.`
+      },
+      {
+        id: `case-feyli`,
+        year: `1980`,
+        category: `genocide`,
+        catText: `إبادة جماعية وتهجير قسري`,
+        title: `تهجير الكورد الفيليين وإسقاط جنسيتهم`,
+        summary: `تطبيق القرار 666 لسنة 1980 بطرد مئات الآلاف نحو الحدود الإيرانية ومصادرة أموالهم وتغييب آلاف الشباب.`,
+        details: `استُهدف الكورد الفيليون بمركّب قومي ومذهبي مزدوج؛ حيث جُردوا من وثائق المواطنة العراقية، وسُلبوا متاجرهم ومنازلهم في بغداد وديالى وواسط، واحتُجز أكثر من خمسة عشر ألف شاب كرهائن لم يُعرف مصيرهم.`
+      },
+      {
+        id: `case-1991`,
+        year: `1991`,
+        category: `humanity`,
+        catText: `جرائم ضد الإنسانية`,
+        title: `قمع الانتفاضة الشعبانية وتجفيف الأهوار`,
+        summary: `مواجهة انتفاضة 14 محافظة بالدبابات والمروحيات، قصف المراقد المقدسة، إنشاء المقابر الجماعية، وتجفيف 90% من الأهوار.`,
+        details: `انطلقت الانتفاضة من البصرة وامتدت جنوباً ووسطاً وشمالاً في آذار 1991، فواجهها الحرس الجمهوري بعمليات إبادة جماعية وميدانية، تبعتها حملة تجفيف ممنهجة لأهوار الجنوب لتجريد السكان من مأواهم المائي.`
+      },
+      {
+        id: `case-merchants`,
+        year: `1992`,
+        category: `humanity`,
+        catText: `جرائم ضد الإنسانية`,
+        title: `جريمة إعدام التجار العراقيين`,
+        summary: `اعتقال وإعدام 42 تاجراً بارزاً في بغداد بتاريخ 26 تموز 1992 ومصادرة ممتلكاتهم بذريعة ارتفاع الأسعار.`,
+        details: `جرت المحاكمة في يوم واحد أمام محكمة خاصة دون محامٍ مستقل أو حق استئناف، وكان الهدف الحقيقي ترهيب القطاع التجاري وصرف أنظار الشارع عن فشل الإدارة الاقتصادية وأزمات الحصار.`
+      },
+      {
+        id: `case-1999`,
+        year: `1999`,
+        category: `humanity`,
+        catText: `جرائم ضد الإنسانية`,
+        title: `أحداث صلاة الجمعة واغتيال المرجع الصدر`,
+        summary: `اغتيال المرجع السيد محمد محمد صادق الصدر ونجليه في النجف، وقمع صلاة الجمعة والاحتجاجات بالرصاص والاعتقالات.`,
+        details: `مثّل إحياء صلاة الجمعة تحدياً سلمياً لهيمنة النظام الديني والسياسي؛ وبعد اغتيال المرجع في 19 شباط 1999، شنت الأجهزة الأمنية حملة قمع واسعة في مدينة الصدر وبغداد ومحافظات الوسط والجنوب أوقعت مئات القتلى والمعتقلين.`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        domain: `legal`,
+        domainLabel: `الإطار القانوني`,
+        prompt: `وفق قانون المحكمة الجنائية العراقية العليا رقم (10) لسنة 2005، ما المادة التي تعرّف «جريمة الإبادة الجماعية»؟`,
+        options: [
+          `المادة (11) — وتتميز بشرط القصد الخاص لإهلاك جماعة قومية أو إثنية أو عرقية أو دينية`,
+          `المادة (12) — وتختص بالهجوم الواسع النطاق ضد أي مجموعة مدنية`,
+          `المادة (13) — وتقتصر على انتهاكات اتفاقيات جنيف في النزاع الدولي فقط`,
+          `المادة (14) — وتخص التدخل في القضاء وتبديد الثروة الوطنية`
+        ],
+        correctIndex: 0,
+        explanation: `تنص المادة (11) من قانون المحكمة الجنائية العراقية العليا لسنة 2005 على جريمة الإبادة الجماعية، وركنها المميز هو «القصد الخاص» لتدمير جماعة محددة بصفتها القومية أو الإثنية أو العرقية أو الدينية كلياً أو جزئياً.`
+      },
+      {
+        id: `q2`,
+        domain: `legal`,
+        domainLabel: `الإطار القانوني`,
+        prompt: `ما الشرط الجوهري الذي يميز «الجرائم ضد الإنسانية» في المادة (12) عن الجرائم الجنائية الاعتيادية؟`,
+        options: [
+          `وقوعها حصراً خلال حرب معلنة بين دولتين`,
+          `ارتكابها في إطار هجوم واسع النطاق أو منهجي موجه ضد السكان المدنيين`,
+          `استخدام أسلحة كيميائية أو بيولوجية في التنفيذ`,
+          `صدور قرار اقتصادي من وزارة التجارة`
+        ],
+        correctIndex: 1,
+        explanation: `تشترط المادة (12) أن تُرتكب الأفعال (مثل القتل العمد أو التعذيب أو الإخفاء القسري) في إطار «هجوم واسع النطاق أو منهجي» موجه ضد السكان المدنيين وعن علم بذلك الهجوم، سواء في وقت السلم أو الحرب.`
+      },
+      {
+        id: `q3`,
+        domain: `cases`,
+        domainLabel: `القضايا الموثقة`,
+        prompt: `أيٌّ من القضايا التالية كانت أولى القضايا التي نظرتها المحكمة الجنائية العراقية العليا وأصدرت أحكامها فيها عام 2006؟`,
+        options: [
+          `قضية قصف مدينة حلبجة`,
+          `قضية تجفيف الأهوار`,
+          `مجزرة الدجيل (1982)`,
+          `أحداث صلاة الجمعة (1999)`
+        ],
+        correctIndex: 2,
+        explanation: `بدأت المحكمة الجنائية العراقية العليا أولى محاكماتها بقضية الدجيل (1982) التي أسفرت عن إعدام 148 مواطناً ونفي العائلات إلى صحراء السماوة وتجريف أكثر من 250 ألف دونم من البساتين.`
+      },
+      {
+        id: `q4`,
+        domain: `cases`,
+        domainLabel: `القضايا الموثقة`,
+        prompt: `كم بلغت المراحل العسكرية لعمليات الأنفال عام 1988 وما التقدير الموثق لعدد المغيبين والضحايا فيها؟`,
+        options: [
+          `أربع مراحل عسكرية وقرابة 15,000 ضحية`,
+          `ثماني مراحل عسكرية وقرابة 182,000 مغيب وتدمير أكثر من 4,000 قرية`,
+          `مرحلتان عسكريتان في مدينة كركوك وحدها`,
+          `ست مراحل عسكرية عام 1991 في جنوب العراق`
+        ],
+        correctIndex: 1,
+        explanation: `امتدت عمليات الأنفال على مدى ثماني مراحل عسكرية من شباط إلى أيلول 1988، ودمرت أكثر من 4,000 قرية كردية، وأدت إلى استشهاد وتغييب قرابة 182,000 مدني دُفن معظمهم في مقابر جماعية.`
+      },
+      {
+        id: `q5`,
+        domain: `cases`,
+        domainLabel: `القضايا الموثقة`,
+        prompt: `في أي تاريخ قُصفت مدينة حلبجة بالأسلحة الكيميائية المحرمة دولياً، وما عدد الشهداء الفوريين التقريبي؟`,
+        options: [
+          `16 آذار 1988 — وقرابة 5,000 شهيد و10,000 مصاب`,
+          `8 تموز 1982 — و148 شهيداً`,
+          `26 تموز 1992 — و42 شهيداً`,
+          `19 شباط 1999 — و500 شهيد`
+        ],
+        correctIndex: 0,
+        explanation: `وقع القصف الكيميائي على حلبجة في 16 آذار 1988 باستخدام غاز الخردل وغازات الأعصاب، وأسفر عن استشهاد نحو 5,000 مدني في الساعات الأولى وإصابة أكثر من 10,000 شخص.`
+      },
+      {
+        id: `q6`,
+        domain: `cases`,
+        domainLabel: `القضايا الموثقة`,
+        prompt: `ما القرار التشريعي الذي استُخدم لإسقاط الجنسية العراقية عن الكورد الفيليين وتهجيرهم ومصادرة أموالهم عام 1980؟`,
+        options: [
+          `القرار رقم 10 لسنة 2005`,
+          `قرار مجلس قيادة الثورة رقم 666 لسنة 1980`,
+          `قانون الإصلاح الزراعي لسنة 1970`,
+          `قرار محكمة الثورة في تموز 1992`
+        ],
+        correctIndex: 1,
+        explanation: `استند النظام إلى قرار مجلس قيادة الثورة المنحل رقم (666) لسنة 1980 لإسقاط الجنسية العراقية عن الكورد الفيليين، وطرد مئات الآلاف وتغييب آلاف الشباب، وهو ما عدّته المحكمة العليا جريمة إبادة جماعية.`
+      },
+      {
+        id: `q7`,
+        domain: `cases`,
+        domainLabel: `القضايا الموثقة`,
+        prompt: `كم عدد المحافظات التي شملتها الانتفاضة الشعبانية في آذار 1991، وما الإجراء البيئي العقابي الذي تبعها؟`,
+        options: [
+          `5 محافظات فقط وتبعها قطع الكهرباء`,
+          `14 محافظة من أصل 18 وتبعها مشروع تجفيف الأهوار الذي قضى على نحو 90% من مساحتها`,
+          `3 محافظات شمالية وتبعها حظر تجوال لمدة أسبوع`,
+          `محافظة بغداد وحدها وتبعها إغلاق أسواق الشورجة`
+        ],
+        correctIndex: 1,
+        explanation: `عمّت الانتفاضة الشعبانية 14 محافظة من أصل 18 محافظة عراقية، وواجهها النظام بالقمع الدموي والمقابر الجماعية، ثم شرع بتجفيف أهوار الجنوب ما أفقدها نحو 90% من مسطحاتها المائية.`
+      },
+      {
+        id: `q8`,
+        domain: `cases`,
+        domainLabel: `القضايا الموثقة`,
+        prompt: `ما الدافع الحقيقي وراء جريمة إعدام 42 تاجراً عراقياً في بغداد في 26 تموز 1992؟`,
+        options: [
+          `مشاركتهم في نزاع مسلح على الحدود`,
+          `تحمليهم مسؤولية الغلاء الاقتصادي ككبش فداء وترهيب السوق إبان الحصار بعد محاكمة صورية في يوم واحد`,
+          `انتماؤهم إلى مناطق الأهوار الجنوبية`,
+          `رفضهم تجفيف الأنهار في البصرة`
+        ],
+        correctIndex: 1,
+        explanation: `أُعدم 42 تاجراً من أسواق الشورجة وجميلة وغيرها في يوم واحد بعد محاكمة تفتقر لضمانات الدفاع، لتغطية فشل السياسات الاقتصادية للنظام وترهيب التجار إبان الحصار.`
+      },
+      {
+        id: `q9`,
+        domain: `cases`,
+        domainLabel: `القضايا الموثقة`,
+        prompt: `ما الحدث المباشر الذي فجّر احتجاجات «أحداث صلاة الجمعة» في شباط 1999؟`,
+        options: [
+          `إعلان نتائج الانتخابات التشريعية`,
+          `اغتيال المرجع الديني السيد محمد محمد صادق الصدر ونجليه في النجف الأشرف`,
+          `توقيع اتفاقية تجارية في البصرة`,
+          `صدور قانون المحكمة الجنائية العليا`
+        ],
+        correctIndex: 1,
+        explanation: `أدى اغتيال السيد محمد محمد صادق الصدر ونجليه في 19 شباط 1999 إلى اندلاع احتجاجات واسعة للمصلين خاصة في مدينة الصدر ببغداد ومحافظات الوسط والجنوب، وواجهها النظام بالرصاص والاعتقال ومنع صلاة الجمعة.`
+      },
+      {
+        id: `q10`,
+        domain: `social`,
+        domainLabel: `الانتهاكات المجتمعية`,
+        prompt: `أيٌّ من الممارسات التالية يعكس «الانتهاكات النفسية والاجتماعية والثقافية» الممنهجة لنظام البعث؟`,
+        options: [
+          `إجبار ذوي المعدومين على التبرؤ ودفع ثمن الرصاص، ومنظومة المخبر السري، وتبعيث المناهج وقمع الحوزة والمفكرين`,
+          `إنشاء نقابات مهنية مستقلة تماماً عن الحزب الحاكم`,
+          `توسيع مساحات التعليم بلغات الأقليات القومية دون قيود`,
+          `إلغاء التجنيد الإلزامي والتنظيمات الشبابية الحزبية`
+        ],
+        correctIndex: 0,
+        explanation: `جمع النظام بين الإرهاب النفسي (دفع ثمن الرصاص والتشويه الجسدي)، وتفكيك الثقة الأسرية عبر المخبر السري وعسكرة الأطفال في «أشبال صدام»، وتبعيث التعليم واستهداف العلماء والمفكرين كالسيد محمد باقر الصدر.`
+      }
+    ];
+
+    // Fallback Natural Earth-aligned GeoJSON for Iraq & neighboring frame (when offline)
+    const FALLBACK_IRAQ_GEO = {
+      type: `FeatureCollection`,
+      features: [
+        {
+          type: `Feature`,
+          properties: { name: `Iraq` },
+          geometry: {
+            type: `Polygon`,
+            coordinates: [[
+              [42.36, 37.10], [42.85, 37.34], [43.95, 37.35], [44.78, 37.14],
+              [44.82, 36.75], [45.45, 36.15], [46.08, 35.55], [46.18, 35.10],
+              [45.62, 34.45], [45.42, 33.90], [46.15, 33.25], [47.35, 32.55],
+              [47.70, 31.85], [47.82, 31.00], [48.02, 30.43], [48.56, 29.93],
+              [47.95, 30.05], [47.70, 30.10], [47.42, 29.98], [46.55, 29.10],
+              [44.70, 29.18], [42.00, 30.80], [40.40, 31.60], [39.20, 32.16],
+              [38.80, 32.75], [38.79, 33.38], [39.90, 33.95], [40.98, 34.40],
+              [41.25, 35.60], [41.95, 36.55], [42.36, 37.10]
+            ]]
+          }
+        }
+      ]
+    };
+
+    // Geographic paths for Tigris, Euphrates, and Southern Marshes
+    const TIGRIS_COORDS = [
+      [42.36, 37.10], [42.90, 36.55], [43.13, 36.34], [43.68, 35.46],
+      [43.67, 34.61], [43.88, 34.20], [44.23, 33.85], [44.37, 33.32],
+      [45.82, 32.51], [46.85, 31.85], [47.15, 31.35], [47.45, 31.00],
+      [47.80, 30.52], [48.46, 29.98]
+    ];
+    const EUPHRATES_COORDS = [
+      [40.98, 34.40], [41.95, 34.13], [42.82, 33.63], [43.30, 33.43],
+      [43.78, 33.35], [44.25, 32.60], [44.36, 32.02], [45.00, 31.50],
+      [45.30, 31.32], [46.25, 31.04], [46.98, 30.92], [47.45, 31.00]
+    ];
+    const MARSHES_POLY = [[
+      [46.20, 31.18], [46.95, 31.50], [47.62, 31.55], [47.72, 31.05],
+      [47.40, 30.65], [46.55, 30.72], [46.20, 31.18]
+    ]];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let appState = {
+      activeLegalArticle: `art11`,
+      activeMapSiteId: `halabja`,
+      mapFilter: `all`,
+      activeTimelineIndex: 0,
+      caseFilter: `all`,
+      studiedCaseIds: [],
+      expandedCaseIds: [],
+      quizAnswers: {} // { q1: 0, ... }
+    };
+
+    let mapProjection = null;
+    let mapSvg = null;
+    let mapPinsLayer = null;
+
+    // =========================================================================
+    // PERSISTENCE HELPERS (notebookAppApi)
+    // =========================================================================
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore transient bridge errors in standalone viewing
+      }
+      updateStudyProgress();
+    }
+
+    async function loadAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              ...appState,
+              ...saved,
+              studiedCaseIds: Array.isArray(saved.studiedCaseIds) ? saved.studiedCaseIds : [],
+              expandedCaseIds: Array.isArray(saved.expandedCaseIds) ? saved.expandedCaseIds : [],
+              quizAnswers: saved.quizAnswers && typeof saved.quizAnswers === `object` ? saved.quizAnswers : {}
+            };
+          }
+        }
+      } catch (err) {
+        // Use defaults if state fetch fails
+      }
+    }
+
+    // =========================================================================
+    // NAVIGATION & PROGRESS
+    // =========================================================================
+    function scrollToSection(sectionId, btn) {
+      const target = document.getElementById(sectionId);
+      if (target) {
+        target.scrollIntoView({ behavior: `smooth`, block: `start` });
+      }
+      const navButtons = document.querySelectorAll(`.nav-jump`);
+      navButtons.forEach(function (item) {
+        item.classList.remove(`is-active`);
+      });
+      if (btn) btn.classList.add(`is-active`);
+    }
+
+    function updateStudyProgress() {
+      const totalUnits = CASE_CARDS.length + QUIZ_QUESTIONS.length;
+      const studiedCount = appState.studiedCaseIds.length;
+      const answeredCount = Object.keys(appState.quizAnswers).length;
+      const pct = Math.min(100, Math.round(((studiedCount + answeredCount) / totalUnits) * 100));
+
+      const fillEl = document.getElementById(`study-progress-fill`);
+      const ariaEl = document.getElementById(`study-progress-aria`);
+      const textEl = document.getElementById(`study-progress-text`);
+
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (ariaEl) ariaEl.setAttribute(`aria-valuenow`, String(pct));
+      if (textEl) {
+        textEl.textContent = `أنجزت ${pct}% من المسار التفاعلي (${studiedCount} من ${CASE_CARDS.length} ملفات قضايا، و${answeredCount} من ${QUIZ_QUESTIONS.length} أسئلة اختبار).`;
+      }
+    }
+
+    // =========================================================================
+    // SECTION 1: LEGAL ARTICLES RENDERING
+    // =========================================================================
+    function selectLegalArticle(articleKey, btn) {
+      if (!LEGAL_ARTICLES[articleKey]) return;
+      appState.activeLegalArticle = articleKey;
+
+      const tabButtons = document.querySelectorAll(`#sec-legal [role="tab"]`);
+      tabButtons.forEach(function (b) {
+        b.classList.remove(`is-selected`);
+        b.setAttribute(`aria-selected`, `false`);
+      });
+      if (btn) {
+        btn.classList.add(`is-selected`);
+        btn.setAttribute(`aria-selected`, `true`);
+      }
+
+      renderLegalArticle();
+      saveAppState();
+    }
+
+    function renderLegalArticle() {
+      const panel = document.getElementById(`legal-detail-panel`);
+      if (!panel) return;
+      const data = LEGAL_ARTICLES[appState.activeLegalArticle] || LEGAL_ARTICLES.art11;
+
+      const elementsHtml = data.elements.map(function (item) {
+        return `<li>${item}</li>`;
+      }).join(``);
+
+      panel.innerHTML = `
+        <span class="tag">${data.code}</span>
+        <h3 style="margin-top: var(--space-xs);">${data.title}</h3>
+        <div class="legal-excerpt-box">
+          <p class="quote-voice" style="margin: 0; max-width: none;">${data.excerpt}</p>
+        </div>
+        <div class="label-voice" style="color: var(--primary);">الأركان القانونية والتطبيق القضائي:</div>
+        <ul class="legal-elements-list">${elementsHtml}</ul>
+      `;
+    }
+
+    // =========================================================================
+    // SECTION 2: INTERACTIVE IRAQ VECTOR MAP (D3 + Natural Earth 50m + Fallback)
+    // =========================================================================
+    function renderMapDossier() {
+      const panel = document.getElementById(`map-dossier-panel`);
+      if (!panel) return;
+
+      const visibleSites = IRAQ_SITES.filter(function (s) {
+        return appState.mapFilter === `all` || s.category === appState.mapFilter;
+      });
+      let site = visibleSites.find(function (s) { return s.id === appState.activeMapSiteId; });
+      if (!site && visibleSites.length > 0) {
+        site = visibleSites[0];
+        appState.activeMapSiteId = site.id;
+      }
+      if (!site) return;
+
+      const quickButtonsHtml = visibleSites.map(function (s) {
+        const activeClass = s.id === site.id ? `is-active` : ``;
+        return `<button type="button" class="map-quick-btn ${activeClass}" onclick="selectMapSite('${s.id}')">${s.name}</button>`;
+      }).join(``);
+
+      panel.innerHTML = `
+        <div>
+          <span class="tag">${site.catLabel}</span>
+          <h3 style="margin-top: var(--space-xs);">${site.name}</h3>
+          <p style="font-size: 0.9rem; color: var(--on-surface-variant); margin-top: var(--space-xs);">${site.region}</p>
+
+          <div class="evidence-kv" style="margin-top: var(--space-md);">
+            <div class="evidence-kv-label">التاريخ الموثق</div>
+            <div class="evidence-kv-val num-tabular">${site.date}</div>
+          </div>
+          <div class="evidence-kv" style="margin-top: var(--space-sm);">
+            <div class="evidence-kv-label">حجم الأذى والضحايا</div>
+            <div class="evidence-kv-val num-tabular" style="color: var(--primary);">${site.victims}</div>
+          </div>
+          <div class="evidence-kv" style="margin-top: var(--space-sm);">
+            <div class="evidence-kv-label">الخلاصة الوقائعية</div>
+            <p style="margin-top: var(--space-xs); font-size: 0.96rem;">${site.summary}</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="evidence-kv-label" style="margin-bottom: var(--space-xs);">التنقل السريع بين المواقع المعروضة:</div>
+          <div class="map-quick-list">${quickButtonsHtml}</div>
+        </div>
+      `;
+    }
+
+    function selectMapSite(siteId) {
+      appState.activeMapSiteId = siteId;
+      renderMapPins();
+      renderMapDossier();
+      saveAppState();
+    }
+
+    function filterMapSites(filterKey, btn) {
+      appState.mapFilter = filterKey;
+      const buttons = document.querySelectorAll(`.map-controls .btn-tab`);
+      buttons.forEach(function (b) { b.classList.remove(`is-selected`); });
+      if (btn) btn.classList.add(`is-selected`);
+
+      const visibleSites = IRAQ_SITES.filter(function (s) {
+        return filterKey === `all` || s.category === filterKey;
+      });
+      if (visibleSites.length > 0 && !visibleSites.some(function (s) { return s.id === appState.activeMapSiteId; })) {
+        appState.activeMapSiteId = visibleSites[0].id;
+      }
+
+      renderMapPins();
+      renderMapDossier();
+      saveAppState();
+    }
+
+    function renderMapPins() {
+      if (!mapPinsLayer || !mapProjection) return;
+      mapPinsLayer.selectAll(`*`).remove();
+
+      const visibleSites = IRAQ_SITES.filter(function (s) {
+        return appState.mapFilter === `all` || s.category === appState.mapFilter;
+      });
+
+      const groups = mapPinsLayer.selectAll(`g.map-pin-group`)
+        .data(visibleSites)
+        .join(`g`)
+        .attr(`class`, function (d) {
+          return `map-pin-group ${d.id === appState.activeMapSiteId ? `is-active` : ``}`;
+        })
+        .attr(`tabindex`, `0`)
+        .attr(`role`, `button`)
+        .attr(`aria-label`, function (d) { return `${d.name} — ${d.date}`; })
+        .attr(`transform`, function (d) {
+          const coords = mapProjection([d.lon, d.lat]);
+          return `translate(${coords[0]}, ${coords[1]})`;
+        })
+        .on(`click`, function (event, d) {
+          selectMapSite(d.id);
+        })
+        .on(`keydown`, function (event, d) {
+          if (event.key === `Enter` || event.key === ` `) {
+            event.preventDefault();
+            selectMapSite(d.id);
+          }
+        });
+
+      groups.append(`circle`)
+        .attr(`class`, `map-pin-ring`)
+        .attr(`r`, 14);
+
+      groups.append(`circle`)
+        .attr(`class`, function (d) { return `map-pin-dot pin-cat-${d.category}`; })
+        .attr(`r`, function (d) { return d.id === appState.activeMapSiteId ? 8 : 6; });
+
+      groups.append(`text`)
+        .attr(`class`, `map-pin-text`)
+        .attr(`x`, function (d) {
+          if (d.id === `dujail` || d.id === `najaf_karbala` || d.id === `anfal`) return -12;
+          return 12;
+        })
+        .attr(`y`, function (d) {
+          if (d.id === `baghdad`) return -10;
+          if (d.id === `mahawil_salman`) return 16;
+          return 4;
+        })
+        .attr(`text-anchor`, function (d) {
+          if (d.id === `dujail` || d.id === `najaf_karbala` || d.id === `anfal`) return `end`;
+          return `start`;
+        })
+        .text(function (d) { return d.name.split(` (`)[0]; });
+    }
+
+    function drawMapGeography(geoFeatures, isOnlineNaturalEarth) {
+      if (!mapSvg) return;
+      const width = 640;
+      const height = 500;
+      mapSvg.attr(`viewBox`, `0 0 ${width} ${height}`);
+      mapSvg.selectAll(`*`).remove();
+
+      const iraqFeature = geoFeatures.find(function (f) {
+        return f.properties && (f.properties.name === `Iraq`);
+      }) || FALLBACK_IRAQ_GEO.features[0];
+
+      mapProjection = d3.geoMercator()
+        .fitExtent([[34, 30], [width - 34, height - 30]], iraqFeature);
+      const pathGen = d3.geoPath(mapProjection);
+
+      const baseLayer = mapSvg.append(`g`);
+
+      if (isOnlineNaturalEarth) {
+        const neighbors = geoFeatures.filter(function (f) {
+          return f.properties && [`Iran`, `Turkey`, `Syria`, `Jordan`, `Saudi Arabia`, `Kuwait`].includes(f.properties.name);
+        });
+        baseLayer.selectAll(`path.svg-country-neighbor`)
+          .data(neighbors)
+          .join(`path`)
+          .attr(`class`, `svg-country-neighbor`)
+          .attr(`d`, pathGen);
+      }
+
+      baseLayer.append(`path`)
+        .datum(iraqFeature)
+        .attr(`class`, `svg-country-iraq`)
+        .attr(`d`, pathGen);
+
+      // Marshes Zone Polygon
+      const marshesFeature = {
+        type: `Feature`,
+        geometry: { type: `Polygon`, coordinates: MARSHES_POLY }
+      };
+      baseLayer.append(`path`)
+        .datum(marshesFeature)
+        .attr(`class`, `svg-marsh-zone`)
+        .attr(`d`, pathGen);
+
+      // Tigris and Euphrates Rivers
+      const lineGen = d3.line()
+        .x(function (d) { return mapProjection(d)[0]; })
+        .y(function (d) { return mapProjection(d)[1]; })
+        .curve(d3.curveCatmullRom.alpha(0.5));
+
+      baseLayer.append(`path`)
+        .datum(TIGRIS_COORDS)
+        .attr(`class`, `svg-river`)
+        .attr(`d`, lineGen);
+
+      baseLayer.append(`path`)
+        .datum(EUPHRATES_COORDS)
+        .attr(`class`, `svg-river`)
+        .attr(`d`, lineGen);
+
+      // River & Neighbor Labels
+      const labels = [
+        { text: `نهر دجلة`, lon: 43.9, lat: 35.0, cls: `svg-river-label` },
+        { text: `نهر الفرات`, lon: 42.1, lat: 33.8, cls: `svg-river-label` },
+        { text: `تركيا`, lon: 43.4, lat: 37.65, cls: `svg-country-label` },
+        { text: `إيران`, lon: 47.4, lat: 34.4, cls: `svg-country-label` },
+        { text: `سوريا`, lon: 39.7, lat: 35.1, cls: `svg-country-label` },
+        { text: `الأردن`, lon: 38.2, lat: 32.3, cls: `svg-country-label` },
+        { text: `السعودية`, lon: 42.3, lat: 29.5, cls: `svg-country-label` },
+        { text: `الكويت`, lon: 47.6, lat: 29.35, cls: `svg-country-label` }
+      ];
+      baseLayer.selectAll(`text.map-geo-lbl`)
+        .data(labels)
+        .join(`text`)
+        .attr(`class`, function (d) { return d.cls; })
+        .attr(`x`, function (d) { return mapProjection([d.lon, d.lat])[0]; })
+        .attr(`y`, function (d) { return mapProjection([d.lon, d.lat])[1]; })
+        .attr(`text-anchor`, `middle`)
+        .text(function (d) { return d.text; });
+
+      mapPinsLayer = mapSvg.append(`g`);
+      renderMapPins();
+    }
+
+    function initIraqMap() {
+      const svgEl = document.getElementById(`iraq-map-svg`);
+      if (!svgEl || typeof d3 === `undefined`) return;
+      mapSvg = d3.select(`#iraq-map-svg`);
+
+      // Draw immediate accurate fallback so the map is never blank
+      drawMapGeography(FALLBACK_IRAQ_GEO.features, false);
+      renderMapDossier();
+
+      // Upgrade seamlessly with full Natural Earth 50m country borders when available
+      fetch(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json`)
+        .then(function (res) {
+          if (!res.ok) throw new Error(`Network response not ok`);
+          return res.json();
+        })
+        .then(function (topo) {
+          if (typeof topojson === `undefined` || !topo || !topo.objects || !topo.objects.countries) return;
+          const geo = topojson.feature(topo, topo.objects.countries);
+          if (geo && Array.isArray(geo.features)) {
+            drawMapGeography(geo.features, true);
+          }
+        })
+        .catch(function () {
+          // Keep built-in vector geometry fallback cleanly
+        });
+    }
+
+    // =========================================================================
+    // SECTION 3: TIMELINE, DOCUMENT VIEWER & CASE CARDS
+    // =========================================================================
+    function selectTimelineMilestone(index, btn) {
+      if (index < 0 || index >= TIMELINE_DOCS.length) return;
+      appState.activeTimelineIndex = index;
+
+      const nodes = document.querySelectorAll(`.timeline-node`);
+      nodes.forEach(function (n) {
+        n.classList.remove(`is-active`);
+        n.setAttribute(`aria-selected`, `false`);
+      });
+      if (btn) {
+        btn.classList.add(`is-active`);
+        btn.setAttribute(`aria-selected`, `true`);
+      }
+
+      renderDocumentViewer();
+      saveAppState();
+    }
+
+    function renderDocumentViewer() {
+      const viewer = document.getElementById(`doc-viewer`);
+      if (!viewer) return;
+      const doc = TIMELINE_DOCS[appState.activeTimelineIndex] || TIMELINE_DOCS[0];
+
+      viewer.innerHTML = `
+        <article class="doc-viewer-sheet">
+          <div class="doc-stamp-row">
+            <span class="doc-ref-stamp">عارض الوثائق • ${doc.ref}</span>
+            <span class="label-voice num-tabular" style="color: var(--on-surface-variant);">سنة الحدث: ${doc.year}</span>
+          </div>
+          <h3>${doc.docTitle}</h3>
+          <div class="doc-verbatim">
+            <div class="label-voice" style="color: var(--primary); margin-bottom: var(--space-xs);">مقتطف من المضمون التوثيقي والقرار:</div>
+            <p class="quote-voice" style="margin: 0; max-width: none;">${doc.verbatim}</p>
+          </div>
+          <p style="margin: 0;">${doc.analysis}</p>
+        </article>
+
+        <aside class="doc-evidence-sidebar">
+          <div>
+            <span class="tag">بطاقة التوثيق القضائي</span>
+            <h3 style="margin-top: var(--space-xs);">التكييف والأثر القانوني</h3>
+            <div class="evidence-kv" style="margin-top: var(--space-md);">
+              <div class="evidence-kv-label">التصنيف وفق قانون <bdi dir="ltr">2005</bdi></div>
+              <div class="evidence-kv-val" style="color: var(--primary);">${doc.meta.legalClass}</div>
+            </div>
+            <div class="evidence-kv" style="margin-top: var(--space-md);">
+              <div class="evidence-kv-label">النطاق الجغرافي</div>
+              <div class="evidence-kv-val">${doc.meta.location}</div>
+            </div>
+            <div class="evidence-kv" style="margin-top: var(--space-md);">
+              <div class="evidence-kv-label">المسار القضائي</div>
+              <div class="evidence-kv-val">${doc.meta.verdict}</div>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: var(--space-sm);">
+            <button type="button" class="btn btn-secondary" onclick="stepTimeline(-1)" ${appState.activeTimelineIndex === 0 ? `disabled` : ``}>الوثيقة السابقة</button>
+            <button type="button" class="btn btn-primary" onclick="stepTimeline(1)" ${appState.activeTimelineIndex === TIMELINE_DOCS.length - 1 ? `disabled` : ``}>الوثيقة التالية</button>
+          </div>
+        </aside>
+      `;
+    }
+
+    function stepTimeline(delta) {
+      const next = appState.activeTimelineIndex + delta;
+      if (next < 0 || next >= TIMELINE_DOCS.length) return;
+      const nodes = document.querySelectorAll(`.timeline-node`);
+      selectTimelineMilestone(next, nodes[next]);
+    }
+
+    function filterCaseCards(filterKey, btn) {
+      appState.caseFilter = filterKey;
+      const buttons = document.querySelectorAll(`.cases-filter-row .btn-tab`);
+      buttons.forEach(function (b) { b.classList.remove(`is-selected`); });
+      if (btn) btn.classList.add(`is-selected`);
+      renderCaseCards();
+      saveAppState();
+    }
+
+    function toggleCaseDetails(caseId) {
+      const idx = appState.expandedCaseIds.indexOf(caseId);
+      if (idx === -1) {
+        appState.expandedCaseIds.push(caseId);
+      } else {
+        appState.expandedCaseIds.splice(idx, 1);
+      }
+      renderCaseCards();
+      saveAppState();
+    }
+
+    function toggleCaseStudied(caseId) {
+      const idx = appState.studiedCaseIds.indexOf(caseId);
+      if (idx === -1) {
+        appState.studiedCaseIds.push(caseId);
+      } else {
+        appState.studiedCaseIds.splice(idx, 1);
+      }
+      renderCaseCards();
+      saveAppState();
+    }
+
+    function renderCaseCards() {
+      const grid = document.getElementById(`cases-grid`);
+      if (!grid) return;
+
+      const filtered = CASE_CARDS.filter(function (c) {
+        return appState.caseFilter === `all` || c.category === appState.caseFilter;
+      });
+
+      grid.innerHTML = filtered.map(function (c) {
+        const isExpanded = appState.expandedCaseIds.includes(c.id);
+        const isStudied = appState.studiedCaseIds.includes(c.id);
+        return `
+          <article class="case-card-wrap">
+            <div>
+              <div class="case-card-top">
+                <span class="tag">${c.catText}</span>
+                <span class="label-voice num-tabular" style="color: var(--primary);">${c.year}</span>
+              </div>
+              <h3 style="margin-top: var(--space-xs);">${c.title}</h3>
+              <p style="margin-top: var(--space-sm); font-size: 0.96rem;">${c.summary}</p>
+              ${isExpanded ? `<div class="case-details-drawer">${c.details}</div>` : ``}
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+              <button type="button" class="btn btn-secondary" onclick="toggleCaseDetails('${c.id}')">
+                ${isExpanded ? `إخفاء التفاصيل` : `عرض التفاصيل الموثقة`}
+              </button>
+              <button type="button" class="btn ${isStudied ? `btn-primary` : `btn-tab`}" onclick="toggleCaseStudied('${c.id}')">
+                ${isStudied ? `تمت دراسة الملف ✓` : `تحديد كمدروس`}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // SECTION 5: INTERACTIVE QUIZ ENGINE
+    // =========================================================================
+    function selectQuizOption(questionId, optionIdx) {
+      if (typeof appState.quizAnswers[questionId] === `number`) return; // Lock once answered for immediate learning
+      appState.quizAnswers[questionId] = optionIdx;
+      renderQuiz();
+      saveAppState();
+    }
+
+    function handleResetQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `اضغط مجدداً لتأكيد إعادة الاختبار`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `إعادة الاختبار`;
+      appState.quizAnswers = {};
+      renderQuiz();
+      saveAppState();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById(`quiz-questions-container`);
+      const scoreEl = document.getElementById(`quiz-score-readout`);
+      const answeredEl = document.getElementById(`quiz-answered-readout`);
+      const summaryEl = document.getElementById(`quiz-summary-panel`);
+      if (!container || !scoreEl || !answeredEl || !summaryEl) return;
+
+      const letters = [`أ`, `ب`, `ج`, `د`];
+      let correctTotal = 0;
+      let answeredTotal = 0;
+
+      const domainStats = {
+        legal: { label: `الإطار القانوني`, total: 0, correct: 0 },
+        cases: { label: `القضايا الموثقة`, total: 0, correct: 0 },
+        social: { label: `الانتهاكات المجتمعية`, total: 0, correct: 0 }
+      };
+
+      const cardsHtml = QUIZ_QUESTIONS.map(function (q, qIndex) {
+        const chosen = appState.quizAnswers[q.id];
+        const isAnswered = typeof chosen === `number`;
+        const isCorrect = isAnswered && chosen === q.correctIndex;
+
+        domainStats[q.domain].total += 1;
+        if (isAnswered) {
+          answeredTotal += 1;
+          if (isCorrect) {
+            correctTotal += 1;
+            domainStats[q.domain].correct += 1;
+          }
+        }
+
+        const optionsHtml = q.options.map(function (optText, optIdx) {
+          let cls = ``;
+          if (isAnswered) {
+            if (optIdx === q.correctIndex) cls = `is-correct`;
+            else if (optIdx === chosen) cls = `is-wrong`;
+          }
+          return `
+            <button type="button" class="quiz-option-btn ${cls}" onclick="selectQuizOption('${q.id}', ${optIdx})" ${isAnswered ? `disabled` : ``}>
+              <span class="quiz-option-letter">${letters[optIdx]}</span>
+              <span>${optText}</span>
+            </button>
+          `;
+        }).join(``);
+
+        const feedbackHtml = isAnswered ? `
+          <div class="quiz-feedback-box ${isCorrect ? `feedback-pass` : `feedback-fail`}">
+            <div class="label-voice" style="color: ${isCorrect ? `var(--positive)` : `var(--error)`}; margin-bottom: var(--space-xs);">
+              ${isCorrect ? `إجابة صحيحة` : `إجابة غير دقيقة — الإجابة الصحيحة هي (${letters[q.correctIndex]})`}
+            </div>
+            <p style="margin: 0; font-size: 0.95rem;">${q.explanation}</p>
+          </div>
+        ` : ``;
+
+        return `
+          <article class="quiz-question-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-xs);">
+              <span class="tag">${q.domainLabel}</span>
+              <span class="label-voice num-tabular" style="color: var(--on-surface-variant);">السؤال ${qIndex + 1} من ${QUIZ_QUESTIONS.length}</span>
+            </div>
+            <h3>${q.prompt}</h3>
+            <div class="quiz-options-grid">${optionsHtml}</div>
+            ${feedbackHtml}
+          </article>
+        `;
+      }).join(``);
+
+      container.innerHTML = cardsHtml;
+      scoreEl.textContent = `${correctTotal} / ${QUIZ_QUESTIONS.length}`;
+      answeredEl.textContent = answeredTotal === 0
+        ? `لم يتم الإجابة عن أي سؤال بعد`
+        : `تمت الإجابة عن ${answeredTotal} من ${QUIZ_QUESTIONS.length} أسئلة`;
+
+      const pct = Math.round((correctTotal / QUIZ_QUESTIONS.length) * 100);
+      let verdictTitle = `ابدأ بالإجابة عن الأسئلة أعلاه لقياس مستوى استيعابك`;
+      if (answeredTotal === QUIZ_QUESTIONS.length) {
+        if (pct >= 80) verdictTitle = `تقييم ممتاز (${pct}%): استيعاب دقيق للإطار القانوني والوقائع التاريخية.`;
+        else if (pct >= 50) verdictTitle = `تقييم جيد (${pct}%): يمكنك مراجعة الشروح القانونية لتعزيز النقاط المتبقية.`;
+        else verdictTitle = `تقييم تأسيسي (${pct}%): ننصح بإعادة تصفح ملفات القضايا والمواد القانونية ثم إعادة المحاولة.`;
+      } else if (answeredTotal > 0) {
+        verdictTitle = `النتيجة المرحلية: ${correctTotal} إجابات صحيحة من أصل ${answeredTotal} مجاب عنها.`;
+      }
+
+      summaryEl.innerHTML = `
+        <h3>ملخص الأداء حسب المحاور</h3>
+        <p style="margin-top: var(--space-xs); color: var(--on-surface-variant);">${verdictTitle}</p>
+        <div class="domain-scores-grid">
+          <div class="domain-score-cell">
+            <div class="label-voice" style="color: var(--on-surface-variant);">${domainStats.legal.label}</div>
+            <div class="num-tabular" style="font-family: var(--font-headline); font-weight: 800; font-size: 1.4rem; color: var(--primary); margin-top: var(--space-xs);">
+              ${domainStats.legal.correct} / ${domainStats.legal.total}
+            </div>
+          </div>
+          <div class="domain-score-cell">
+            <div class="label-voice" style="color: var(--on-surface-variant);">${domainStats.cases.label}</div>
+            <div class="num-tabular" style="font-family: var(--font-headline); font-weight: 800; font-size: 1.4rem; color: var(--primary); margin-top: var(--space-xs);">
+              ${domainStats.cases.correct} / ${domainStats.cases.total}
+            </div>
+          </div>
+          <div class="domain-score-cell">
+            <div class="label-voice" style="color: var(--on-surface-variant);">${domainStats.social.label}</div>
+            <div class="num-tabular" style="font-family: var(--font-headline); font-weight: 800; font-size: 1.4rem; color: var(--primary); margin-top: var(--space-xs);">
+              ${domainStats.social.correct} / ${domainStats.social.total}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    async function initApp() {
+      await loadAppState();
+
+      // Sync legal tab highlight
+      const legalTabs = document.querySelectorAll(`#sec-legal [role="tab"]`);
+      const artKeys = [`art11`, `art12`, `art13`, `art14`];
+      legalTabs.forEach(function (tab, idx) {
+        const isAct = artKeys[idx] === appState.activeLegalArticle;
+        tab.classList.toggle(`is-selected`, isAct);
+        tab.setAttribute(`aria-selected`, isAct ? `true` : `false`);
+      });
+
+      // Sync timeline node highlight
+      const timelineNodes = document.querySelectorAll(`.timeline-node`);
+      timelineNodes.forEach(function (node, idx) {
+        const isAct = idx === appState.activeTimelineIndex;
+        node.classList.toggle(`is-active`, isAct);
+        node.setAttribute(`aria-selected`, isAct ? `true` : `false`);
+      });
+
+      // Sync map filter highlight
+      const mapFilterKeys = [`all`, `genocide`, `humanity`, `suppression`];
+      const mapFilterBtns = document.querySelectorAll(`.map-controls .btn-tab`);
+      mapFilterBtns.forEach(function (btn, idx) {
+        btn.classList.toggle(`is-selected`, mapFilterKeys[idx] === appState.mapFilter);
+      });
+
+      // Sync case filter highlight
+      const caseFilterKeys = [`all`, `genocide`, `humanity`];
+      const caseFilterBtns = document.querySelectorAll(`.cases-filter-row .btn-tab`);
+      caseFilterBtns.forEach(function (btn, idx) {
+        btn.classList.toggle(`is-selected`, caseFilterKeys[idx] === appState.caseFilter);
+      });
+
+      renderLegalArticle();
+      initIraqMap();
+      renderDocumentViewer();
+      renderCaseCards();
+      renderQuiz();
+      updateStudyProgress();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      initApp();
+    });
+  </script>
+</body>
+</html>
